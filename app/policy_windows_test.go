@@ -23,14 +23,14 @@ func TestAppDevice(t *testing.T) {
 			t.Log("no sound device")
 			return nil
 		}
-		for _, name := range []string{"notepad.exe", "cmd.exe", "ping.exe"} {
-			args := map[string][]string{"cmd.exe": {"/c", "pause"}, "ping.exe": {"-n", "20", "127.0.0.1"}}[name]
+		for _, name := range []string{"ping.exe", "powershell.exe"} {
+			args := map[string][]string{"powershell.exe": {"-NoProfile", "-Command", `$p=New-Object Media.SoundPlayer "$env:SystemRoot\Media\Alarm01.wav"; $p.PlayLooping(); Start-Sleep 30`}, "ping.exe": {"-n", "20", "127.0.0.1"}}[name]
 			c := exec.Command(name, args...)
 			if err := c.Start(); err != nil {
 				t.Log(name, err)
 				continue
 			}
-			time.Sleep(time.Second)
+			time.Sleep(4 * time.Second)
 			pid := uint32(c.Process.Pid)
 			had, e1 := s.AppDevice(pid, playback)
 			e2 := s.SetAppDevice(pid, playback, out.ID)
@@ -38,7 +38,12 @@ func TestAppDevice(t *testing.T) {
 			e4 := s.SetAppDevice(pid, playback, "")
 			end, e5 := s.AppDevice(pid, playback)
 			t.Log(name, pid, "had", had, e1, "set", e2, "has", has, e3, "clear", e4, "end", end, e5)
-			if has != out.ID {
+			for _, a := range s.Apps() {
+				if a.PID == pid {
+					t.Log("has sound open:", a.Playing)
+				}
+			}
+			if name == "powershell.exe" && has != out.ID {
 				t.Errorf("%s has %q, not %q", name, has, out.ID)
 			}
 			c.Process.Kill()

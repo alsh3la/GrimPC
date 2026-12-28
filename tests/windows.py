@@ -89,14 +89,14 @@ try:
     if outs:
         d = {'id': outs[-1]['id'], 'name': outs[-1]['name']}
         none = {'id': '', 'name': ''}
-        note = subprocess.Popen(['ping', '-n', '60', '127.0.0.1'], stdout=subprocess.DEVNULL)
-        time.sleep(1)
-        r = api('POST', 'sound', {'on': True, 'tell': False, 'output': d, 'calls': d, 'input': none, 'inputCalls': none, 'rules': [{'app': 'PING.EXE', 'output': d, 'input': none}]})
+        note = subprocess.Popen(['powershell', '-NoProfile', '-Command', '$p=New-Object Media.SoundPlayer "$env:SystemRoot\\Media\\Alarm01.wav"; $p.PlayLooping(); Start-Sleep 60'])
+        time.sleep(5)
+        r = api('POST', 'sound', {'on': True, 'tell': False, 'output': d, 'calls': d, 'input': none, 'inputCalls': none, 'rules': [{'app': 'powershell.exe', 'output': d, 'input': none}]})
         check('takes the rules', r is True, r)
         s = api('GET', 'sound')
         print([e['text'] for e in s['events']]); print('build', sys.getwindowsversion())
         check('main output is the chosen one', s['now']['output'] == d['id'])
-        check('gives one app its device', any('PING' in e['text'] and e['good'] for e in s['events']), s['events'])
+        check('gives one app its device', any('Powershell.exe' in e['text'] and e['good'] for e in s['events']), s['events'])
         n = len(s['events'])
         api('POST', 'sound', s['config'])
         check('the app kept it', len(api('GET', 'sound')['events']) == n)

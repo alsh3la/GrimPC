@@ -213,7 +213,9 @@ func (g *Guard) check(s Sounds, c SoundConfig, now time.Time) (int, error) {
 				}
 				have, err := s.AppDevice(a.PID, flow)
 				if err != nil {
-					g.once(what, now, err)
+					if a.Playing { // Windows only knows apps that have made a sound; the others wait for theirs
+						g.once(what, now, err)
+					}
 					continue
 				}
 				if have == want.ID {
