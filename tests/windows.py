@@ -57,7 +57,7 @@ try:
     a = api('POST', 'snapshot', {})
     print('snapshot took', round(time.time() - t), 's', a)
     check('reads every part', not a.get('failed') or set(a['failed']) <= {'sound'}, a)
-    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN, 0, winreg.KEY_SET_VALUE) as k:
+    with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, RUN, 0, winreg.KEY_SET_VALUE) as k:
         winreg.SetValueEx(k, 'Grim test', 0, winreg.REG_SZ, r'C:\Windows\notepad.exe')
     subprocess.run(['powercfg', '/change', 'standby-timeout-ac', '45'])
     run('sc', 'config', 'Spooler', 'start=', 'disabled')
