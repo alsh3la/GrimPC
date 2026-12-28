@@ -30,7 +30,7 @@ var ownNoise = []string{`\windows\winsxs\`, `\windows\servicing\`, `\windows\log
 	`\windows\apprepository\`, `\windows\appcompat\`, `\windows\inf\`, `\windows\assembly\`, `\windows\microsoft.net\`, `\microsoft\windows defender\`, `\microsoft\windows\apprepository\`, `\microsoft\windows\wer\`,
 	`\microsoft\search\`, `\microsoft\diagnosis\`, `\usoshared\`, `\usoprivate\`, `\microsoft\windows\explorer\`, `\microsoft\windows\webcache`, `\microsoft\windows\notifications\`, `\microsoft\windows\inetcache\`,
 	`\microsoft\windows\caches\`, `\microsoft\windows\recent\`, `\microsoft\cryptneturlcache\`, `\connecteddevicesplatform\`, `\appdata\local\packages\`, `ntuser.dat`, `usrclass.dat`, `\microsoft\clr_`,
-	`\windowspowershell\startupprofiledata`, `\__psscriptpolicytest`, `\microsoft\edgeupdate\`, `\microsoft\network\downloader\`, `\appdata\local\grimpc\`}
+	`startupprofiledata`, `\__psscriptpolicytest`, `\microsoft\edgeupdate\`, `\microsoft\network\downloader\`, `\appdata\local\grimpc\`}
 
 func noise(p string) bool {
 	low := strings.ToLower(p)
@@ -73,7 +73,7 @@ func readFiles(skip ...string) map[string]stat {
 }
 
 var regNoise = []string{`\explorer\`, `\search\`, `\cloudstore`, `\contentdeliverymanager`, `\notifications\`, `\internet settings\`, `\shell\bags`, `\bagmru`, `\muicache`, `\sessioninfo`, `\activitydatamodel`,
-	`\systemcertificates`, `\windows\currentversion\diagnostics`, `\windows\dwm`, `\onedrive`, `\edge`, `\input`, `\ctf\`, `\usage`, `\telemetry`, `\diagtrack`, `\windows defender\miscellaneous`, `\windows error reporting`}
+	`\systemcertificates`, `\windows\currentversion\diagnostics`, `\windows\dwm`, `\onedrive`, `\edge`, `\input`, `\ctf\`, `\usage`, `\telemetry`, `\diagtrack`, `\windows defender\miscellaneous`, `\windows error reporting`, `\runnotification`}
 
 func readRegistry() map[string]string {
 	out := map[string]string{}
@@ -295,7 +295,7 @@ func inside(out, target string) {
 }
 
 // Parts of Windows that start on their own.
-var windowsOwn = map[string]bool{"svchost.exe": true, "conhost.exe": true, "dllhost.exe": true, "runtimebroker.exe": true, "backgroundtaskhost.exe": true, "searchhost.exe": true, "searchprotocolhost.exe": true,
+var windowsOwn = map[string]bool{"svchost.exe": true, "conhost.exe": true, "openconsole.exe": true, "windowsterminal.exe": true, "dllhost.exe": true, "runtimebroker.exe": true, "backgroundtaskhost.exe": true, "searchhost.exe": true, "searchprotocolhost.exe": true,
 	"searchfilterhost.exe": true, "smartscreen.exe": true, "wmiprvse.exe": true, "taskhostw.exe": true, "ctfmon.exe": true, "sppsvc.exe": true, "trustedinstaller.exe": true, "tiworker.exe": true, "msedgewebview2.exe": true,
 	"consent.exe": true, "werfault.exe": true, "applicationframehost.exe": true, "startmenuexperiencehost.exe": true, "shellexperiencehost.exe": true, "securityhealthservice.exe": true, "msmpeng.exe": true, "mpcmdrun.exe": true, "compattelrunner.exe": true, "useroobebroker.exe": true}
 

@@ -101,6 +101,7 @@ type Guard struct {
 	events  []Event
 	fixes   map[string][]time.Time // what -> when it was put back lately
 	resting map[string]time.Time
+	refused map[string]bool
 	tell    func(string)
 	save    func([]Event)
 }
@@ -148,8 +149,16 @@ func (g *Guard) may(what string, now time.Time) bool {
 	return true
 }
 
+// once says one time that Windows refuses something, instead of every few seconds.
+func (g *Guard) once(what string, now time.Time, err error) {
+	if !g.refused[what] {
+		g.refused[what] = true
+		g.add(now, false, fmt.Sprintf("Windows doesn't let %s be chosen (%v).", what, err))
+	}
+}
+
 func newGuard() *Guard {
-	return &Guard{fixes: map[string][]time.Time{}, resting: map[string]time.Time{}}
+	return &Guard{fixes: map[string][]time.Time{}, resting: map[string]time.Time{}, refused: map[string]bool{}}
 }
 
 // check compares what Windows uses with what was chosen, and puts it back. Returns how many things it changed.
@@ -203,13 +212,19 @@ func (g *Guard) check(s Sounds, c SoundConfig, now time.Time) (int, error) {
 					continue
 				}
 				have, err := s.AppDevice(a.PID, flow)
-				if err != nil || have == want.ID {
+				if err != nil {
+					g.once(what, now, err)
+					continue
+				}
+				if have == want.ID {
 					continue
 				}
 				if fixed == "" && !g.may(what, now) {
 					break
 				}
-				if s.SetAppDevice(a.PID, flow, want.ID) == nil {
+				if err := s.SetAppDevice(a.PID, flow, want.ID); err != nil {
+					g.once(what, now, err)
+				} else {
 					fixed = first(have, "default")
 				}
 			}

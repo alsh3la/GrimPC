@@ -67,7 +67,13 @@ func powershell(ctx context.Context, script string, env ...string) ([]byte, erro
 		raw = append(raw, byte(c), byte(c>>8))
 	}
 	cmd := exec.CommandContext(ctx, systemExe(`WindowsPowerShell\v1.0\powershell.exe`), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", base64.StdEncoding.EncodeToString(raw))
-	cmd.Env = append(os.Environ(), env...)
+	// Started from PowerShell 7, its module path would come along and Windows' own modules wouldn't load.
+	for _, e := range os.Environ() {
+		if !strings.HasPrefix(strings.ToUpper(e), "PSMODULEPATH=") {
+			cmd.Env = append(cmd.Env, e)
+		}
+	}
+	cmd.Env = append(cmd.Env, env...)
 	hide(cmd)
 	return cmd.Output()
 }
