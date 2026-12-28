@@ -81,7 +81,7 @@ export async function soundPage() {
         nowLines.push([key, line]);
         return [h('div', label, line), choose(flow, c[key], label, (v) => { c[key] = v; save(); })];
       }))),
-      h('section', h('h2', 'For one app'), h('p.quiet', { style: 'margin-bottom:10px' }, 'Some apps, such as Discord, also have their own device setting. Leave that on Default, or it wins.'), table, h('div', { style: 'margin-top:10px' }, add)),
+      h('section', h('h2', 'For one app'), h('p.quiet', { style: 'margin-bottom:10px' }, 'Some apps, such as Discord, also have their own device setting. Leave that on Default, or it wins. A rule starts working once the app has made a sound.'), table, h('div', { style: 'margin-top:10px' }, add)),
       h('section', h('div.row', h('h2.grow', 'What it put back'), h('label.switch', tell, h('i'), h('span', 'Tell me when it happens'))), log),
     ],
   };

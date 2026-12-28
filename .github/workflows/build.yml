@@ -41,7 +41,6 @@ jobs:
       - name: Sound for one app
         working-directory: app
         run: go test -v -run TestAppDevice .
-        continue-on-error: true
       - name: Run it on Windows
         run: python tests/windows.py try/New.exe try/Old.exe
       - uses: actions/upload-artifact@v5
