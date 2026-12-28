@@ -20,7 +20,8 @@ func TestAppDevice(t *testing.T) {
 			}
 		}
 		if out == nil {
-			t.Skip("no sound device")
+			t.Log("no sound device")
+			return nil
 		}
 		for _, name := range []string{"notepad.exe", "cmd.exe", "ping.exe"} {
 			args := map[string][]string{"cmd.exe": {"/c", "pause"}, "ping.exe": {"-n", "20", "127.0.0.1"}}[name]
