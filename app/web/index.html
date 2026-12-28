@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Grim PC Health</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<script src="qr.js"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<nav id="rail" aria-label="Tools">
+  <div class="mark"><img src="icon.png" alt="" width="28" height="28"><span>PC Health</span></div>
+  <a href="#changes">What changed<small id="rail-changes"></small></a>
+  <a href="#sound">Sound guard<small id="rail-sound"></small></a>
+  <a href="#xray">Program X-ray<small id="rail-xray"></small></a>
+  <a href="#screen">Screen<small id="rail-screen"></small></a>
+  <div class="rail-foot">
+    <label class="switch"><input type="checkbox" id="background"><i></i><span>Start with Windows</span></label>
+    <button id="version" class="plain" type="button"></button>
+  </div>
+</nav>
+<main id="page" tabindex="-1"></main>
+<div id="toasts" role="status"></div>
+</body>
+</html>
