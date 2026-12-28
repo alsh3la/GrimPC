@@ -38,6 +38,10 @@ jobs:
       # This machine has no sound of its own.
       - uses: LABSN/sound-ci-helpers@v1
         continue-on-error: true
+      - name: Sound for one app
+        working-directory: app
+        run: go test -v -run TestAppDevice .
+        continue-on-error: true
       - name: Run it on Windows
         run: python tests/windows.py try/New.exe try/Old.exe
       - uses: actions/upload-artifact@v5

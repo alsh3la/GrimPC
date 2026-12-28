@@ -224,8 +224,35 @@ func inside(out, target string) {
 	names, seen, contacts := map[uint32]string{}, map[string]bool{}, map[string]bool{}
 	mine := map[uint32]bool{} // from the program, or started since
 	empty := 0
+	nameNow := func(pid uint32) string {
+		if names[pid] == "" {
+			if p := processPath(pid); p != "" {
+				names[pid] = filepath.Base(p)
+			}
+		}
+		return names[pid]
+	}
+	look := func() {
+		for _, c := range connections() {
+			ip := net.IPv4(byte(c.remote), byte(c.remote>>8), byte(c.remote>>16), byte(c.remote>>24))
+			if known[c.pid] || c.pid == me || windowsOwn[strings.ToLower(nameNow(c.pid))] || ip.IsLoopback() || ip.IsUnspecified() {
+				continue
+			}
+			port := int(c.remotePort&0xFF)<<8 | int(c.remotePort>>8&0xFF)
+			if key := fmt.Sprint(ip, port, nameNow(c.pid)); !contacts[key] {
+				contacts[key] = true
+				r.Contacts = append(r.Contacts, Contact{"", ip.String(), port, nameNow(c.pid)})
+			}
+		}
+	}
 	stop := filepath.Join(out, "stop.txt")
 	for tick := 0; time.Since(r.Started) < insideMost; tick++ {
+		// Connections can be over in a blink, so they are looked at more often than the rest.
+		if tick%6 != 0 {
+			look()
+			time.Sleep(40 * time.Millisecond)
+			continue
+		}
 		alive := 0
 		for _, p := range processes() {
 			if known[p.pid] || p.pid == me || p.parent == me {
@@ -244,18 +271,8 @@ func inside(out, target string) {
 				alive++
 			}
 		}
-		for _, c := range connections() {
-			ip := net.IPv4(byte(c.remote), byte(c.remote>>8), byte(c.remote>>16), byte(c.remote>>24))
-			if !mine[c.pid] || windowsOwn[strings.ToLower(names[c.pid])] || ip.IsLoopback() || ip.IsUnspecified() {
-				continue
-			}
-			port := int(c.remotePort&0xFF)<<8 | int(c.remotePort>>8&0xFF)
-			if key := fmt.Sprint(ip, port, names[c.pid]); !contacts[key] {
-				contacts[key] = true
-				r.Contacts = append(r.Contacts, Contact{"", ip.String(), port, names[c.pid]})
-			}
-		}
-		if tick%8 == 0 {
+		look()
+		if tick%48 == 0 {
 			write()
 		}
 		if alive == 0 {
@@ -266,7 +283,7 @@ func inside(out, target string) {
 		if _, err := os.Stat(stop); err == nil || empty > 40 { // asked to, or everything it opened has closed for 10 s
 			break
 		}
-		time.Sleep(250 * time.Millisecond)
+		time.Sleep(40 * time.Millisecond)
 	}
 	r.State = "reading"
 	write()
